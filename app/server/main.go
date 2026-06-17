@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 )
 
 func predict(w http.ResponseWriter, r *http.Request) {
@@ -15,8 +16,13 @@ func predict(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
 	http.HandleFunc("/predict", predict)
 
-	log.Println("server listening on :8080")
-	log.Fatal(http.ListenAndServe(":8080", nil))
+	log.Printf("server listening on :%s", port)
+	log.Fatal(http.ListenAndServe(":"+port, nil))
 }
