@@ -30,8 +30,6 @@ func predict(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	requestsTotal.WithLabelValues("200").Inc()
-
 	// Simulate memory consumption if memoryMB is set
 	memoryBlock := consumeMemory(memoryMB)
 	defer func() {
@@ -42,6 +40,8 @@ func predict(w http.ResponseWriter, r *http.Request) {
 	if defaultLatencyMs > 0 {
 		time.Sleep(time.Duration(defaultLatencyMs) * time.Millisecond)
 	}
+
+	requestsTotal.WithLabelValues("200").Inc()
 	fmt.Fprintf(w, `{"status": "success", "message": {"prediction": "stubbed", "latency_ms": %d, "memory_mb": %d}}`, defaultLatencyMs, memoryMB)
 }
 
