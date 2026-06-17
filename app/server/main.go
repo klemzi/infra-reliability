@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-var delayMs int
+var defaultLatencyMs int
 
 func predict(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
@@ -17,8 +17,8 @@ func predict(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Simulate latency if delayMs is set
-	if delayMs > 0 {
-		time.Sleep(time.Duration(delayMs) * time.Millisecond)
+	if defaultLatencyMs > 0 {
+		time.Sleep(time.Duration(defaultLatencyMs) * time.Millisecond)
 	}
 	fmt.Fprintf(w, `{"result": "They lied, I do not infer anything."}`)
 }
@@ -37,9 +37,9 @@ func main() {
 		port = "8080"
 	}
 
-	delayStr := os.Getenv("LATENCY_MS")
-	if delayStr != "" {
-		delayMs, _ = strconv.Atoi(delayStr)
+	latencyStr := os.Getenv("LATENCY_MS")
+	if latencyStr != "" {
+		defaultLatencyMs, _ = strconv.Atoi(latencyStr)
 	}
 
 	http.HandleFunc("/predict", predict)
