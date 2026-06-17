@@ -34,12 +34,12 @@ func predict(w http.ResponseWriter, r *http.Request) {
 
 func health(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
-	fmt.Fprintf(w, `{"status": "ok"}`)
+	fmt.Fprint(w, `{"status": "ok"}`)
 }
 
 func ready(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
-	fmt.Fprintf(w, `{"status": "ready"}`)
+	fmt.Fprint(w, `{"status": "ready"}`)
 }
 
 func consumeMemory(memoryMB int) []byte {
