@@ -17,3 +17,4 @@ LATENCY_MS=1000 MEMORY_MB=50 go run main.go
 - `POST /predict` - sumulates an inference response
 - `GET /healthz`  - liveness endpoint
 - `GET /readyz`   - readiness endpoint
+- `GET /metrics`  - metrics endpoint
