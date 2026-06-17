@@ -29,7 +29,7 @@ func predict(w http.ResponseWriter, r *http.Request) {
 	if defaultLatencyMs > 0 {
 		time.Sleep(time.Duration(defaultLatencyMs) * time.Millisecond)
 	}
-	fmt.Fprintf(w, `{"result": "They lied, I do not infer anything."}`)
+	fmt.Fprintf(w, `{"result": "stubbed-model-inference", "status": "success", "latency_ms": %d, "memory_mb": %d}`, defaultLatencyMs, memoryMB)
 }
 
 func health(w http.ResponseWriter, r *http.Request) {
