@@ -7,17 +7,30 @@ import (
 	"os"
 	"strconv"
 	"time"
+
+	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/promauto"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 var defaultLatencyMs int
 var memoryMB int
 
+// Prometheus metric to track total requests to /predict endpoint, labeled by status code
+var requestsTotal = promauto.NewCounterVec(prometheus.CounterOpts{
+	Name: "predict_requests_total",
+	Help: "Total number of /predict requests",
+}, []string{"status_code"})
+
 func predict(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	if r.Method != http.MethodPost {
+		requestsTotal.WithLabelValues("405").Inc()
 		http.Error(w, `{"status": "error", "message": "only POST allowed"}`, http.StatusMethodNotAllowed)
 		return
 	}
+
+	requestsTotal.WithLabelValues("200").Inc()
 
 	// Simulate memory consumption if memoryMB is set
 	memoryBlock := consumeMemory(memoryMB)
@@ -96,6 +109,7 @@ func main() {
 	http.HandleFunc("/predict", predict)
 	http.HandleFunc("/healthz", health)
 	http.HandleFunc("/readyz", ready)
+	http.Handle("/metrics", promhttp.Handler())
 	log.Printf("server listening on :%s", port)
 	log.Fatal(http.ListenAndServe(":"+port, nil))
 }
