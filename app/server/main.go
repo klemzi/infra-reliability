@@ -16,7 +16,7 @@ import (
 var defaultLatencyMs int
 var memoryMB int
 
-// Prometheus metric to track total requests to /predict endpoint, labeled by status code
+// metrics definitions
 var requestsTotal = promauto.NewCounterVec(prometheus.CounterOpts{
 	Name: "predict_requests_total",
 	Help: "Total number of /predict requests",
@@ -28,10 +28,24 @@ var predictLatencySeconds = promauto.NewHistogramVec(prometheus.HistogramOpts{
 	Buckets: []float64{0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 20},
 }, []string{"status_code"})
 
+var inflightPredictRequests = promauto.NewGauge(prometheus.GaugeOpts{
+	Name: "inflight_predict_requests",
+	Help: "Number of in-flight /predict requests",
+})
+
+var errorTotal = promauto.NewCounterVec(prometheus.CounterOpts{
+	Name: "predict_errors_total",
+	Help: "Total number of errors in /predict requests",
+}, []string{"status_code"})
+// end of metrics definitions
+
+// predict handler that simulates a prediction endpoint
 func predict(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	statusCode := "200"
+	inflightPredictRequests.Inc()
 	defer func() {
+		inflightPredictRequests.Dec()
 		predictLatencySeconds.WithLabelValues(statusCode).Observe(time.Since(start).Seconds())
 	}()
 
@@ -39,6 +53,7 @@ func predict(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		statusCode = "405"
 		requestsTotal.WithLabelValues(statusCode).Inc()
+		errorTotal.WithLabelValues(statusCode).Inc()
 		http.Error(w, `{"status": "error", "message": "only POST allowed"}`, http.StatusMethodNotAllowed)
 		return
 	}
@@ -58,16 +73,19 @@ func predict(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintf(w, `{"status": "success", "message": {"prediction": "stubbed", "latency_ms": %d, "memory_mb": %d}}`, defaultLatencyMs, memoryMB)
 }
 
+// health handler for liveness probe
 func health(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	fmt.Fprint(w, `{"status": "ok"}`)
 }
 
+// ready handler for readiness probe
 func ready(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	fmt.Fprint(w, `{"status": "ready"}`)
 }
 
+// memory consumer
 func consumeMemory(memoryMB int) []byte {
 	if memoryMB <= 0 {
 		return nil
@@ -84,6 +102,7 @@ func consumeMemory(memoryMB int) []byte {
 	return block
 }
 
+// helper function to parse environment variables as integers with defaults
 func parseEnvInt(key string, defaultValue int) (int, error) {
 	valueStr := os.Getenv(key)
 	if valueStr == "" {
