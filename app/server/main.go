@@ -58,20 +58,39 @@ func consumeMemory(memoryMB int) []byte {
 	return block
 }
 
+func parseEnvInt(key string, defaultValue int) (int, error) {
+	valueStr := os.Getenv(key)
+	if valueStr == "" {
+		return defaultValue, nil
+	}
+
+	parsed, err := strconv.Atoi(valueStr)
+	if err != nil {
+		return 0, fmt.Errorf("invalid value for %s %q: %w", key, valueStr, err)
+	}
+
+	if parsed < 0 {
+		return 0, fmt.Errorf("%s must be non-negative", key)
+	}
+
+	return parsed, nil
+}
+
 func main() {
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
 	}
 
-	latencyStr := os.Getenv("DEFAULT_LATENCY_MS")
-	if latencyStr != "" {
-		defaultLatencyMs, _ = strconv.Atoi(latencyStr)
+	var err error
+	defaultLatencyMs, err = parseEnvInt("LATENCY_MS", 0)
+	if err != nil {
+		log.Fatal(err)
 	}
 
-	memoryStr := os.Getenv("MEMORY_MB")
-	if memoryStr != "" {
-		memoryMB, _ = strconv.Atoi(memoryStr)
+	memoryMB, err = parseEnvInt("MEMORY_MB", 0)
+	if err != nil {
+		log.Fatal(err)
 	}
 
 	http.HandleFunc("/predict", predict)
