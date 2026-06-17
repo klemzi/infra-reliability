@@ -15,7 +15,7 @@ var memoryMB int
 func predict(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	if r.Method != http.MethodPost {
-		http.Error(w, "only POST allowed", http.StatusMethodNotAllowed)
+		http.Error(w, `{"status": "error", "message": "only POST allowed"}`, http.StatusMethodNotAllowed)
 		return
 	}
 
@@ -29,7 +29,7 @@ func predict(w http.ResponseWriter, r *http.Request) {
 	if defaultLatencyMs > 0 {
 		time.Sleep(time.Duration(defaultLatencyMs) * time.Millisecond)
 	}
-	fmt.Fprintf(w, `{"prediction": "stubbed", "status": "success", "latency_ms": %d, "memory_mb": %d}`, defaultLatencyMs, memoryMB)
+	fmt.Fprintf(w, `{"status": "success", "message": {"prediction": "stubbed", "latency_ms": %d, "memory_mb": %d}}`, defaultLatencyMs, memoryMB)
 }
 
 func health(w http.ResponseWriter, r *http.Request) {
