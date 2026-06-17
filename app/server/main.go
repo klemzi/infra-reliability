@@ -22,10 +22,23 @@ var requestsTotal = promauto.NewCounterVec(prometheus.CounterOpts{
 	Help: "Total number of /predict requests",
 }, []string{"status_code"})
 
+var predictLatencySeconds = promauto.NewHistogramVec(prometheus.HistogramOpts{
+	Name:    "predict_latency_seconds",
+	Help:    "Latency of /predict requests in seconds",
+	Buckets: []float64{0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 20},
+}, []string{"status_code"})
+
 func predict(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	statusCode := "200"
+	defer func() {
+		predictLatencySeconds.WithLabelValues(statusCode).Observe(time.Since(start).Seconds())
+	}()
+
 	w.Header().Set("Content-Type", "application/json")
 	if r.Method != http.MethodPost {
-		requestsTotal.WithLabelValues("405").Inc()
+		statusCode = "405"
+		requestsTotal.WithLabelValues(statusCode).Inc()
 		http.Error(w, `{"status": "error", "message": "only POST allowed"}`, http.StatusMethodNotAllowed)
 		return
 	}
@@ -41,7 +54,7 @@ func predict(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(time.Duration(defaultLatencyMs) * time.Millisecond)
 	}
 
-	requestsTotal.WithLabelValues("200").Inc()
+	requestsTotal.WithLabelValues(statusCode).Inc()
 	fmt.Fprintf(w, `{"status": "success", "message": {"prediction": "stubbed", "latency_ms": %d, "memory_mb": %d}}`, defaultLatencyMs, memoryMB)
 }
 
