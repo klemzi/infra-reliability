@@ -40,7 +40,7 @@ func main() {
 		port = "8080"
 	}
 
-	latencyStr := os.Getenv("LATENCY_MS")
+	latencyStr := os.Getenv("DEFAULT_LATENCY_MS")
 	if latencyStr != "" {
 		defaultLatencyMs, _ = strconv.Atoi(latencyStr)
 	}
