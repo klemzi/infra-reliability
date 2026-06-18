@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+set -euo pipefail
+
 CHART_PATH="helm/stub-inference-app"
 CHART_RELEASE_NAME="stub-inference-app"
 NAMESPACE="stub-inference-app"
