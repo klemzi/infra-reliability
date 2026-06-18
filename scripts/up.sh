@@ -15,7 +15,11 @@ docker build -t "${IMAGE_REPOSITORY}:${IMAGE_TAG}" -f Dockerfile .
 kind create cluster --config=scripts/configs/kind-cluster-config.yaml
 
 # Install Metrics Server for HPA support
-helm upgrade --install metrics-server metrics-server/metrics-server -n kube-system --values ./scripts/configs/metrics-server-args.yaml
+helm repo add metrics-server https://kubernetes-sigs.github.io/metrics-server/
+helm upgrade --install metrics-server metrics-server/metrics-server -n kube-system \
+  --values ./scripts/configs/metrics-server-args.yaml
+
+sleep 10
 
 # Load the Docker image into the cluster
 kind load docker-image "${IMAGE_REPOSITORY}:${IMAGE_TAG}" --name stub-inference-cluster
