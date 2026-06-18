@@ -1,0 +1,13 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: stub-inference-cluster
+nodes:
+- role: control-plane
+  # port forward 8080 on the host to 30080 on this node
+  extraPortMappings:
+  - containerPort: 30080
+    hostPort: 8080
+    # 0.0.0.0 is the current default
+    listenAddress: "127.0.0.1"
+    # TCP is the default
+    protocol: TCP
