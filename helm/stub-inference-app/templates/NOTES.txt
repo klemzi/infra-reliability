@@ -1,0 +1,10 @@
+stub-inference-app has been deployed.
+
+Service URLs:
+  Health:  http://localhost:8080/healthz
+  Ready:   http://localhost:8080/readyz
+  Metrics: http://localhost:8080/metrics
+  Predict: http://localhost:8080/predict (POST)
+
+Example:
+  curl -X POST http://localhost:8080/predict
