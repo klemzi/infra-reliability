@@ -22,9 +22,8 @@ kind load docker-image "${IMAGE_REPOSITORY}:${IMAGE_TAG}" --name stub-inference-
 
 # Deploy the stub-inference-app using Helm
 helm upgrade --install "${CHART_RELEASE_NAME}" "${CHART_PATH}" --namespace "${NAMESPACE}" --create-namespace \
+  --values ./helm/stub-inference-app/values.deploy.yaml \
   --set image.repository="${IMAGE_REPOSITORY}" \
-  --set image.tag="${IMAGE_TAG}" \
-  --set service.type=NodePort \
-  --set service.nodePort=30080
+  --set image.tag="${IMAGE_TAG}"
 
 echo "Stub inference app deployed successfully! Wait a few seconds for the pod(s) to be ready. You can access it at http://localhost:8080"

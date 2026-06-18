@@ -1,0 +1,21 @@
+image:
+  repository: stub-inference-app
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+# You can mess with the config values to simulate different latency and memory usage patterns.
+config:
+  LATENCY_MS: 0
+  MEMORY_MB: 0
+
+service:
+  type: NodePort
+  port: 8080
+  nodePort: 30080
+
+resources:
+  limits:
+    memory: 50Mi
+  requests:
+    cpu: 10m
+    memory: 20Mi
