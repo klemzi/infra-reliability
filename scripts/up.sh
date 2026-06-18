@@ -12,7 +12,12 @@ NAMESPACE="stub-inference-app"
 docker build -t "${IMAGE_REPOSITORY}:${IMAGE_TAG}" -f Dockerfile .
 
 # Create the kind cluster
-kind create cluster --config=scripts/configs/kind-cluster-config.yaml
+if kind get clusters | grep -q "stub-inference-cluster"; then
+  echo "Kind cluster 'stub-inference-cluster' already exists. Skipping cluster creation."
+else
+  echo "Creating kind cluster 'stub-inference-cluster'..."
+  kind create cluster --config=scripts/configs/kind-cluster-config.yaml
+fi
 
 # Install Metrics Server for HPA support
 helm repo add metrics-server https://kubernetes-sigs.github.io/metrics-server/
