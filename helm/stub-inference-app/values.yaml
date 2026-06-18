@@ -33,6 +33,10 @@ podLabels: {}
 podSecurityContext: {}
   # fsGroup: 2000
 
+pdb:
+  enabled: false
+  minAvailable: 1
+
 securityContext: {}
   # capabilities:
   #   drop:
