@@ -1,0 +1,3 @@
+config:
+  LATENCY_MS: 10000  # 10 seconds
+  MEMORY_MB: 30 # 30 MiB
