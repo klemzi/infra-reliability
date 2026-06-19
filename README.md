@@ -1,4 +1,4 @@
-# infra reliability lab
+# Infra Reliability Lab
  A small go based inference service stub used to simulate latency and memory pressure.
 
 ## Prerequisites
@@ -58,6 +58,7 @@ To delete the local kind cluster, run:
 - `GET /readyz`   - readiness endpoint
 - `GET /metrics`  - metrics endpoint
 
+Note: The `predict_*` metrics show up after `/predict` has been called at least once.
 
 
 ## Design choices
