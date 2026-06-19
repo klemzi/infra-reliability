@@ -327,7 +327,7 @@ Latency budget check:
 ```text
 sum(rate(predict_latency_seconds_bucket{le="1.0"}[1h]))
 /
-sum(rate(predict_latency_seconds_count[1h]))
+sum(rate(predict_latency_seconds_count{status_code="200"}[1h]))
 < 0.99
 ```
 
