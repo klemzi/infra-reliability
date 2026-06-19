@@ -35,13 +35,13 @@ curl -X POST http://localhost:8080/predict
 curl http://localhost:8080/metrics
 ```
 
-to apply chart or values changes after the first deploy, run:
+To apply chart or values changes after the first deploy, run:
 
 ```bash
 ./scripts/upgrade.sh
 ```
 
-to delete the local kind cluster, run:
+To delete the local kind cluster, run:
 
 ```bash
 ./scripts/down.sh
