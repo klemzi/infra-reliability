@@ -140,7 +140,7 @@ Before applying the OOM profile, I ran the load test against the normal deployme
 
 Expected result: all requests return a response and the pod restart count stays the same.
 
-```bash
+```text
 Iteration 1
 {"status": "success", "message": {"prediction": "stubbed", "latency_ms": 0, "memory_mb": 0}}
 Iteration 2
@@ -154,7 +154,7 @@ Iteration 5
 Load generation complete!
 ```
 
-```bash
+```text
 clement@thatdevopsguy:~/Documents/GitHub/infra-reliability$ kubectl get pods -n stub-inference-app 
 NAME                                  READY   STATUS    RESTARTS   AGE
 stub-inference-app-85fb6848ff-mmlkm   1/1     Running   0          2m34s
@@ -182,7 +182,7 @@ After applying the OOM profile, I ran the same load test again:
 ```
 Some requests returned successfully, while others failed with `Empty reply from server`:
 
-```bash
+```text
 clement@thatdevopsguy:~/Documents/GitHub/infra-reliability$ ./scripts/test.sh 
 
 Iteration 1
@@ -204,7 +204,7 @@ Load generation complete!
 
 That showed the connection was being closed while requests were still in flight. I then checked the pods and one of the pods had restarted:
 
-```bash
+```text
 clement@thatdevopsguy:~/Documents/GitHub/infra-reliability$ kubectl get pods -n stub-inference-app 
 NAME                               READY   STATUS    RESTARTS      AGE
 stub-inference-app-6dcff49-g2kss   1/1     Running   0             3m14s
@@ -274,7 +274,8 @@ Then I ran the same load test again:
 ```
 
 This time all the requests completed successfully:
-```bash
+
+```text
 clement@thatdevopsguy:~/Documents/GitHub/infra-reliability$ ./scripts/test.sh 
 
 Iteration 1
@@ -292,7 +293,7 @@ Load generation complete!
 
 I also checked the pods after the test:
 
-```bash
+```text
 clement@thatdevopsguy:~/Documents/GitHub/infra-reliability$ kubectl get pods -n stub-inference-app 
 NAME                                 READY   STATUS    RESTARTS   AGE
 stub-inference-app-695cbf9b7-5mbjf   1/1     Running   0          115s
@@ -415,3 +416,11 @@ With more time, I would focus less on adding more demo features and more on maki
 - For restart and OOMKilled alerts, I assume kube-state-metrics would be available in a real cluster.
 - NodePort is used only for the local demo. In a real environment, I would use ingress or Gateway API.
 - The memory values are sized for this simulated workload, not for a real production model.
+
+
+
+
+
+## Note
+
+I built this for a coding challenge but kept it close to how I would approach a small real service. Containerize it, run it on Kubernetes, add metrics, and test how it behaves under failure.
