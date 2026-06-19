@@ -1,14 +1,53 @@
 # infra reliability lab
  A small go based inference service stub used to simulate latency and memory pressure.
 
-## App Run
+## Prerequisites
+
+This project expects the following tools to be installed locally:
+
+- Docker
+- kind
+- kubectl
+- Helm
+
+Docker must be running before creating the kind cluster.
+
+## Run the local Kubernetes demo
+
+Run the setup script to bootstrap the full local setup:
 
 ```bash
-cd app/server
-LATENCY_MS=1000 MEMORY_MB=50 go run main.go
+./scripts/up.sh
 ```
 
-## Configuration
+After the script completes, wait a few seconds for the pods to become ready. The service will be available at:
+
+```text
+http://localhost:8080
+```
+
+Test the endpoints:
+
+```bash
+curl http://localhost:8080/healthz
+curl http://localhost:8080/readyz
+curl -X POST http://localhost:8080/predict
+curl http://localhost:8080/metrics
+```
+
+to apply chart or values changes after the first deploy, run:
+
+```bash
+./scripts/upgrade.sh
+```
+
+to delete the local kind cluster, run:
+
+```bash
+./scripts/down.sh
+```
+
+## Application Configuration
 - `PORT` - port the server listens on (default: `8080`)
 - `LATENCY_MS` - simulated latency on each `/predict` request in milliseconds (default: `0`, no delay)
 - `MEMORY_MB` - megabytes of memory allocated and held during each `/predict` request (default: `0`, no extra memory)
@@ -18,6 +57,8 @@ LATENCY_MS=1000 MEMORY_MB=50 go run main.go
 - `GET /healthz`  - liveness endpoint
 - `GET /readyz`   - readiness endpoint
 - `GET /metrics`  - metrics endpoint
+
+
 
 ## Design choices
 
